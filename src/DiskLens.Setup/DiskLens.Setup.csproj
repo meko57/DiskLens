@@ -1,0 +1,74 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>DiskLens.Setup</RootNamespace>
+    <AssemblyName>DiskLensSetup</AssemblyName>
+    <Product>DiskLens Setup</Product>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\..\assets\logo\DiskLens.ico</ApplicationIcon>
+    <!-- No WinForms/WPF: the UI is TaskDialogIndirect (comctl32 v6). -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+    <EnableSingleFileAnalyzer>true</EnableSingleFileAnalyzer>
+    <EnableAotAnalyzer>true</EnableAotAnalyzer>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <TieredPGO>false</TieredPGO>
+  </PropertyGroup>
+
+  <!--
+    Only `dotnet publish` (which sets _IsPublishing) produces the NativeAOT exe: one self-contained, trimmed native file
+    with no CoreCLR host (whose exe-folder native probing made DLL planting possible, see Program.cs). Linking needs the
+    MSVC tools ("Desktop development with C++"); build.ps1 puts vswhere on PATH for the ILCompiler's tool lookup.
+    Plain builds stay framework-dependent so the test project can reference this exe (a framework-dependent test host
+    cannot reference a self-contained exe).
+  -->
+  <PropertyGroup Condition="'$(_IsPublishing)' == 'true'">
+    <SelfContained>true</SelfContained>
+    <PublishAot>true</PublishAot>
+    <TrimMode>full</TrimMode>
+    <ILLinkTreatWarningsAsErrors>true</ILLinkTreatWarningsAsErrors>
+    <IlcTreatWarningsAsErrors>true</IlcTreatWarningsAsErrors>
+    <TrimmerSingleWarn>false</TrimmerSingleWarn>
+    <PublishReadyToRun>false</PublishReadyToRun>
+    <DebugType>none</DebugType>
+    <StripSymbols>true</StripSymbols>
+    <BuiltInComInteropSupport>false</BuiltInComInteropSupport>
+    <EventSourceSupport>false</EventSourceSupport>
+    <DebuggerSupport>false</DebuggerSupport>
+    <MetadataUpdaterSupport>false</MetadataUpdaterSupport>
+    <HttpActivityPropagationSupport>false</HttpActivityPropagationSupport>
+    <EnableUnsafeBinaryFormatterSerialization>false</EnableUnsafeBinaryFormatterSerialization>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(_IsPublishing)' == 'true'">
+    <!--
+      DLL-planting defence (see Program.cs): static imports that are not KnownDLLs (bcrypt.dll, pulled in by the
+      NativeAOT runtime) are resolved from System32 only, never from the folder the setup runs from.
+    -->
+    <LinkerArg Include="/DEPENDENTLOADFLAG:0x800" />
+    <!--
+      P/Invokes the NativeAOT runtime binds lazily (those not in its default direct-call list, such as the framework's
+      ntdll/BCrypt imports used by Process and the hash classes) are resolved by probing the application directory
+      first, by absolute path. Binding every system module directly turns them into static imports, which the
+      loader resolves from KnownDLLs or, through DEPENDENTLOADFLAG, from System32 only. comctl32 stays lazy: it must
+      come from the Common-Controls v6 side-by-side assembly of the manifest (our own imports search System32 only).
+    -->
+    <DirectPInvoke Include="kernel32;ntdll;bcrypt;advapi32;ole32;oleaut32;user32;shell32;crypt32;ncrypt;secur32;version" />
+    <!-- Import library the NativeAOT link does not pass by default. -->
+    <NativeLibrary Include="shell32.lib" />
+  </ItemGroup>
+
+  <!-- The published setup is exactly one file: no symbols of referenced projects next to it. -->
+  <Target Name="DropReferenceSymbolsFromPublish" AfterTargets="ComputeResolvedFilesToPublishList" Condition="'$(_IsPublishing)' == 'true'">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Extension)' == '.pdb'" />
+    </ItemGroup>
+  </Target>
+  <ItemGroup>
+    <InternalsVisibleTo Include="DiskLens.Setup.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../DiskLens.Setup.Core/DiskLens.Setup.Core.csproj" />
+  </ItemGroup>
+</Project>

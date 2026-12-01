@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>DiskLens.App</RootNamespace>
+    <AssemblyName>DiskLens</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\..\assets\logo\DiskLens.ico</ApplicationIcon>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationVisualStyles>true</ApplicationVisualStyles>
+    <ApplicationUseCompatibleTextRendering>false</ApplicationUseCompatibleTextRendering>
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
+    <TieredCompilation>true</TieredCompilation>
+    <!-- WFAC010: DPI also declared in manifest is fine. WFO1000: no designer is used (all forms are built in code). -->
+    <NoWarn>$(NoWarn);WFAC010;WFO1000</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="DiskLens.App.Tests" />
+    <InternalsVisibleTo Include="DiskLens.Setup.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../DiskLens.Core/DiskLens.Core.csproj" />
+    <ProjectReference Include="../DiskLens.Engines.Dir/DiskLens.Engines.Dir.csproj" />
+    <ProjectReference Include="../DiskLens.Engines.Mft/DiskLens.Engines.Mft.csproj" />
+    <ProjectReference Include="../DiskLens.Live/DiskLens.Live.csproj" />
+    <ProjectReference Include="../DiskLens.Treemap/DiskLens.Treemap.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Localization\*.json" LogicalName="DiskLens.Localization.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\..\assets\logo\DiskLens.ico" LogicalName="DiskLens.AppIcon.ico" />
+  </ItemGroup>
+</Project>

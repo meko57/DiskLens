@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <NoWarn>$(NoWarn);CA1707;CA1515;CA1861</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/DiskLens.Core/DiskLens.Core.csproj" />
+    <ProjectReference Include="../../src/DiskLens.App/DiskLens.App.csproj" />
+    <ProjectReference Include="../../src/DiskLens.Engines.Dir/DiskLens.Engines.Dir.csproj" />
+    <ProjectReference Include="../../src/DiskLens.Engines.Mft/DiskLens.Engines.Mft.csproj" />
+    <ProjectReference Include="../../src/DiskLens.Live/DiskLens.Live.csproj" />
+    <ProjectReference Include="../../src/DiskLens.Treemap/DiskLens.Treemap.csproj" />
+  </ItemGroup>
+</Project>

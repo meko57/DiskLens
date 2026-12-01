@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>DiskLens.Bench</RootNamespace>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/DiskLens.Core/DiskLens.Core.csproj" />
+    <ProjectReference Include="../../src/DiskLens.Engines.Dir/DiskLens.Engines.Dir.csproj" />
+    <ProjectReference Include="../../src/DiskLens.Engines.Mft/DiskLens.Engines.Mft.csproj" />
+    <ProjectReference Include="../../src/DiskLens.Treemap/DiskLens.Treemap.csproj" />
+    <ProjectReference Include="../../src/DiskLens.Live/DiskLens.Live.csproj" />
+  </ItemGroup>
+</Project>

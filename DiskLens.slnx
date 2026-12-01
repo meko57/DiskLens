@@ -1,0 +1,57 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DiskLens.App/DiskLens.App.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="src/DiskLens.Core/DiskLens.Core.csproj" />
+    <Project Path="src/DiskLens.Engines.Dir/DiskLens.Engines.Dir.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="src/DiskLens.Engines.Mft/DiskLens.Engines.Mft.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="src/DiskLens.Live/DiskLens.Live.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="src/DiskLens.Setup.Core/DiskLens.Setup.Core.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="src/DiskLens.Setup/DiskLens.Setup.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="src/DiskLens.Treemap/DiskLens.Treemap.csproj">
+      <Platform Project="x64" />
+    </Project>
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DiskLens.App.Tests/DiskLens.App.Tests.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="tests/DiskLens.Core.Tests/DiskLens.Core.Tests.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="tests/DiskLens.Dir.Tests/DiskLens.Dir.Tests.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="tests/DiskLens.Live.Tests/DiskLens.Live.Tests.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="tests/DiskLens.Mft.Tests/DiskLens.Mft.Tests.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="tests/DiskLens.Setup.Tests/DiskLens.Setup.Tests.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="tests/DiskLens.Treemap.Tests/DiskLens.Treemap.Tests.csproj">
+      <Platform Project="x64" />
+    </Project>
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/DiskLens.Bench/DiskLens.Bench.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="tools/DiskLens.Pack/DiskLens.Pack.csproj">
+      <Platform Project="x64" />
+    </Project>
+  </Folder>
+</Solution>

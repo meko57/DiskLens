@@ -1,0 +1,14 @@
+bin/
+obj/
+artifacts/
+publish/
+.vs/
+*.user
+*.suo
+TestResults/
+bench-results/
+*.trace.json
+dist/
+
+# Private working notes (not published)
+docs/private/
