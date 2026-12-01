@@ -9,7 +9,7 @@ A fast, memory-efficient disk space analyzer for Windows with a treemap view.
 [![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-blue)](LICENSE)
 [![Platform: Windows x64](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D4?logo=windows&logoColor=white)](#installer)
 [![.NET 10](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white)](global.json)
-[![Version 1.0.0](https://img.shields.io/badge/version-1.0.0-brightgreen)](Directory.Build.props)
+[![Version 1.0.1](https://img.shields.io/badge/version-1.0.1-brightgreen)](Directory.Build.props)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-meko57-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/meko57)
 
 - **Fast scanning:** When run as administrator it reads the NTFS MFT directly. In normal mode it uses a parallel, work-stealing scan built on `NtQueryDirectoryFileEx` (FileIdExtd).
@@ -86,7 +86,7 @@ A single-file installer is built so DiskLens can be installed on other computers
 
 ## Status
 
-Version 1.0.0. The administrator-only paths (MFT scan, USN live updates) are covered by `scripts\admin-check.ps1`, which must be run from an elevated shell. The installer has not yet been verified on a clean PC without .NET, on Windows 10, or on ARM64.
+Version 1.0.1. The administrator-only paths (MFT scan, USN live updates) are covered by `scripts\admin-check.ps1`, which must be run from an elevated shell. The installer has not yet been verified on a clean PC without .NET, on Windows 10, or on ARM64.
 
 ## License
 
