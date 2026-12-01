@@ -18,7 +18,7 @@ A fast, memory-efficient disk space analyzer for Windows with a treemap view.
 - **Treemap:** squarified layout with SIMD cushion shading.
 - **File type statistics and Top-N largest files**, plus an Explorer right-click verb.
 - **Delete from the app:** right-click a file or folder to send it to the Recycle Bin, or permanently delete it (Shift+Delete), with a confirmation and safety rules.
-- **UI languages:** Turkish (default) and English.
+- **UI languages:** Turkish and English. The first start follows the Windows display language (Turkish on Turkish Windows, English otherwise); change it any time in the settings.
 
 ## Building
 

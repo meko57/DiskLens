@@ -48,7 +48,10 @@ public partial class LocalizationTests
     [Fact]
     public void Language_resolution_and_runtime_switch()
     {
-        Assert.Equal("tr", Loc.ResolveLanguage(null, null)); // plan: Turkish default
+        Assert.Equal("tr", Loc.ResolveLanguage(null, null, "tr")); // Turkish Windows: Turkish
+        Assert.Equal("en", Loc.ResolveLanguage(null, null, "en"));
+        Assert.Equal("en", Loc.ResolveLanguage(null, null, "de")); // any other system language: English
+        Assert.Equal("tr", Loc.ResolveLanguage(null, "tr", "en")); // a saved choice beats the system language
         Assert.Equal("en", Loc.ResolveLanguage(null, "en"));
         Assert.Equal("tr", Loc.ResolveLanguage("tr-TR", "en"));
         Assert.Null(Loc.Normalize("de"));

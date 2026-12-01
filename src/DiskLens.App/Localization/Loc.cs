@@ -34,13 +34,16 @@ internal static class Loc
     public static event Action? Changed;
 
     /// <summary>
-    /// Picks the startup language: an explicit command-line or saved value wins; otherwise Turkish
-    /// (the plan's default language).
+    /// Picks the startup language: an explicit command-line or saved value wins; otherwise the Windows display
+    /// language decides (Turkish when it is Turkish, English for every other language).
     /// </summary>
-    public static string ResolveLanguage(string? commandLine, string? saved)
+    /// <param name="systemLanguage">Two-letter system UI language; <see langword="null"/> reads the current UI culture.</param>
+    public static string ResolveLanguage(string? commandLine, string? saved, string? systemLanguage = null)
     {
         string? pick = Normalize(commandLine) ?? Normalize(saved);
-        return pick ?? Turkish;
+        if (pick != null) return pick;
+        systemLanguage ??= CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+        return string.Equals(systemLanguage, Turkish, StringComparison.OrdinalIgnoreCase) ? Turkish : English;
     }
 
     public static string? Normalize(string? lang)
