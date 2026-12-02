@@ -12,6 +12,13 @@
 
 Windows için hızlı ve bellek dostu bir disk alanı analizcisi. Ağaç harita (treemap) içerir.
 
+<p align="center">
+  <img src="docs/screenshots/tr-light.png" alt="DiskLens örnek bir klasörü tarıyor: klasör ağacı, treemap ve dosya türü istatistikleri (açık tema)" width="49%">
+  <img src="docs/screenshots/tr-dark.png" alt="DiskLens koyu temada, örnek klasörün en büyük dosyalarıyla" width="49%">
+</p>
+
+<sub>Ekran görüntüleri gerçek veri değil, boş yer tutucu dosyalardan oluşan örnek bir klasörü gösterir.</sub>
+
 - **Hızlı tarama:** Yönetici modunda NTFS MFT doğrudan okunur. Normal modda `NtQueryDirectoryFileEx` (FileIdExtd) ile paralel, work-stealing tarama yapılır.
 - **Kompakt bellek:** struct-of-arrays düğüm deposu (~100 B/düğüm, GC dışı sanal bellek).
 - **Canlı güncelleme:** USN journal (yönetici) veya `ReadDirectoryChangesW` kullanılır.

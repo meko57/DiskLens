@@ -12,6 +12,13 @@ A fast, memory-efficient disk space analyzer for Windows with a treemap view.
 [![Version 1.1.0](https://img.shields.io/badge/version-1.1.0-brightgreen)](Directory.Build.props)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-meko57-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/meko57)
 
+<p align="center">
+  <img src="docs/screenshots/en-light.png" alt="DiskLens scanning a sample folder: folder tree, treemap and file type statistics (light theme)" width="49%">
+  <img src="docs/screenshots/en-dark.png" alt="DiskLens with the dark theme, showing the largest files of a sample folder" width="49%">
+</p>
+
+<sub>Screenshots show a sample folder made of empty placeholder files, not real data.</sub>
+
 - **Fast scanning:** When run as administrator it reads the NTFS MFT directly. In normal mode it uses a parallel, work-stealing scan built on `NtQueryDirectoryFileEx` (FileIdExtd).
 - **Compact memory:** a struct-of-arrays node store (~100 bytes per node, in unmanaged virtual memory outside the GC heap).
 - **Live updates:** uses the USN journal (administrator) or `ReadDirectoryChangesW`.
