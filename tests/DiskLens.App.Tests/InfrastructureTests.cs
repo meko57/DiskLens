@@ -21,6 +21,11 @@ public partial class LocalizationTests
     [Theory]
     [InlineData("en")]
     [InlineData("tr")]
+    [InlineData("es")]
+    [InlineData("fr")]
+    [InlineData("zh")]
+    [InlineData("hi")]
+    [InlineData("pt")]
     public void Table_covers_every_key_exactly_and_has_no_empty_values(string lang)
     {
         var map = Loc.LoadRaw(lang);
@@ -31,17 +36,22 @@ public partial class LocalizationTests
     }
 
     [Fact]
-    public void Turkish_and_english_use_the_same_placeholders()
+    public void Every_language_has_a_table_and_uses_the_same_placeholders_as_english()
     {
         var en = Loc.LoadRaw("en");
-        var tr = Loc.LoadRaw("tr");
-        foreach (var key in Enum.GetNames<S>())
+        foreach (var info in Loc.Languages)
         {
-            var a = Placeholder().Matches(en[key]).Select(m => m.Groups[1].Value).Distinct().Order(StringComparer.Ordinal);
-            var b = Placeholder().Matches(tr[key]).Select(m => m.Groups[1].Value).Distinct().Order(StringComparer.Ordinal);
-            Assert.True(a.SequenceEqual(b), key);
-            // Every value must format without throwing.
-            _ = string.Format(CultureInfo.InvariantCulture, tr[key], "x", "y", "z");
+            var map = Loc.LoadRaw(info.Code);
+            Assert.NotEmpty(map);
+            Assert.NotNull(CultureInfo.GetCultureInfo(info.CultureName));
+            foreach (var key in Enum.GetNames<S>())
+            {
+                var a = Placeholder().Matches(en[key]).Select(m => m.Groups[1].Value).Distinct().Order(StringComparer.Ordinal);
+                var b = Placeholder().Matches(map[key]).Select(m => m.Groups[1].Value).Distinct().Order(StringComparer.Ordinal);
+                Assert.True(a.SequenceEqual(b), info.Code + ":" + key);
+                // Every value must format without throwing.
+                _ = string.Format(CultureInfo.InvariantCulture, map[key], "x", "y", "z");
+            }
         }
     }
 
@@ -55,6 +65,12 @@ public partial class LocalizationTests
         Assert.Equal("en", Loc.ResolveLanguage(null, "en"));
         Assert.Equal("tr", Loc.ResolveLanguage("tr-TR", "en"));
         Assert.Null(Loc.Normalize("de"));
+        Assert.Equal("es", Loc.ResolveLanguage(null, null, "es-MX"));
+        Assert.Equal("zh", Loc.ResolveLanguage(null, null, "zh-CN"));
+        Assert.Equal("en", Loc.ResolveLanguage(null, null, "zh-TW")); // Traditional Chinese: only a Simplified table exists
+        Assert.Equal("pt", Loc.Normalize("pt_BR"));
+        Assert.Null(Loc.Normalize("est"));                              // a longer code is not the language "es"
+        Assert.Equal("hi", Loc.ResolveLanguage("hi", "tr", "en"));       // command line beats saved beats system
 
         Loc.Initialize("tr");
         int changed = 0;

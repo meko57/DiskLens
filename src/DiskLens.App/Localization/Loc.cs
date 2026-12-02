@@ -19,15 +19,33 @@ internal static class Loc
     public const string Turkish = "tr";
     public const string English = "en";
 
+    /// <summary>One selectable UI language: its table name, its own name in its own script, and its number/date culture.</summary>
+    public readonly record struct LanguageInfo(string Code, string NativeName, string CultureName);
+
+    /// <summary>
+    /// Every UI language, in menu order. Each needs an embedded <c>{Code}.json</c> table; a missing key falls back to
+    /// English. Left-to-right languages only (right-to-left layout is not implemented).
+    /// </summary>
+    public static readonly IReadOnlyList<LanguageInfo> Languages =
+    [
+        new(Turkish, "Türkçe", "tr-TR"),
+        new(English, "English", "en-US"),
+        new("es", "Español", "es-ES"),
+        new("fr", "Français", "fr-FR"),
+        new("zh", "简体中文", "zh-CN"),
+        new("hi", "हिन्दी", "hi-IN"),
+        new("pt", "Português (Brasil)", "pt-BR"),
+    ];
+
     private static readonly int KeyCount = Enum.GetValues<S>().Length;
     private static string[] _english = [];
     private static string[] _current = [];
     private static bool _loaded;
 
-    /// <summary>Current two-letter language ("tr" or "en").</summary>
+    /// <summary>Current language code (one of <see cref="Languages"/>, e.g. "tr", "en", "es").</summary>
     public static string Language { get; private set; } = Turkish;
 
-    /// <summary>Culture used for number and date formatting (tr-TR or en-US).</summary>
+    /// <summary>Culture used for number and date formatting (tr-TR, en-US, es-ES, ...).</summary>
     public static CultureInfo Culture { get; private set; } = CultureInfo.GetCultureInfo("tr-TR");
 
     /// <summary>Raised on the UI thread after <see cref="SetLanguage"/> changed the language.</summary>
@@ -35,23 +53,46 @@ internal static class Loc
 
     /// <summary>
     /// Picks the startup language: an explicit command-line or saved value wins; otherwise the Windows display
-    /// language decides (Turkish when it is Turkish, English for every other language).
+    /// language decides (a language this app has a table for, English for every other language).
     /// </summary>
-    /// <param name="systemLanguage">Two-letter system UI language; <see langword="null"/> reads the current UI culture.</param>
+    /// <param name="systemLanguage">System UI language name such as "es" or "zh-CN"; <see langword="null"/> reads the current UI culture.</param>
     public static string ResolveLanguage(string? commandLine, string? saved, string? systemLanguage = null)
     {
         string? pick = Normalize(commandLine) ?? Normalize(saved);
         if (pick != null) return pick;
-        systemLanguage ??= CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
-        return string.Equals(systemLanguage, Turkish, StringComparison.OrdinalIgnoreCase) ? Turkish : English;
+        systemLanguage ??= CultureInfo.CurrentUICulture.Name;
+        return Normalize(systemLanguage) ?? English;
     }
 
+    /// <summary>
+    /// Maps a language tag ("es", "es-MX", "zh_CN", "tr-TR") to the code of a supported language, or
+    /// <see langword="null"/>. Traditional Chinese is not supported (the table is Simplified), so it is not matched.
+    /// </summary>
     public static string? Normalize(string? lang)
     {
         if (string.IsNullOrWhiteSpace(lang)) return null;
-        if (lang.StartsWith(Turkish, StringComparison.OrdinalIgnoreCase)) return Turkish;
-        if (lang.StartsWith(English, StringComparison.OrdinalIgnoreCase)) return English;
+        lang = lang.Trim();
+        int cut = lang.IndexOfAny(['-', '_']);
+        string primary = cut < 0 ? lang : lang[..cut];
+        foreach (var l in Languages)
+        {
+            if (!string.Equals(primary, l.Code, StringComparison.OrdinalIgnoreCase)) continue;
+            if (l.Code == "zh" && IsTraditionalChinese(lang)) return null;
+            return l.Code;
+        }
         return null;
+    }
+
+    private static bool IsTraditionalChinese(string tag) =>
+        tag.Contains("Hant", StringComparison.OrdinalIgnoreCase)
+        || tag.EndsWith("-TW", StringComparison.OrdinalIgnoreCase)
+        || tag.EndsWith("-HK", StringComparison.OrdinalIgnoreCase)
+        || tag.EndsWith("-MO", StringComparison.OrdinalIgnoreCase);
+
+    private static LanguageInfo Info(string code)
+    {
+        foreach (var l in Languages) if (l.Code == code) return l;
+        return Languages[0];
     }
 
     public static void Initialize(string language)
@@ -112,7 +153,7 @@ internal static class Loc
     {
         string lang = Normalize(language) ?? Turkish;
         Language = lang;
-        Culture = CultureInfo.GetCultureInfo(lang == Turkish ? "tr-TR" : "en-US");
+        Culture = CultureInfo.GetCultureInfo(Info(lang).CultureName);
         _current = lang == English ? _english : ToTable(LoadRaw(lang));
     }
 

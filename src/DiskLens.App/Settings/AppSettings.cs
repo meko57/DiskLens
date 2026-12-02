@@ -45,7 +45,7 @@ internal sealed record AppSettings
     public int SchemaVersion { get; set; } = 1;
 
     // ---- general ---------------------------------------------------------------------------
-    /// <summary>"tr", "en" or null (= default, Turkish).</summary>
+    /// <summary>A language code from <c>Loc.Languages</c> ("tr", "en", "es", ...), or null (= follow the Windows display language).</summary>
     public string? Language { get; set; }
     public ThemeMode Theme { get; set; } = ThemeMode.System;
     public bool ExplorerContextMenu { get; set; }

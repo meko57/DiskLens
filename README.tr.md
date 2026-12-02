@@ -16,7 +16,7 @@ Windows için hızlı ve bellek dostu bir disk alanı analizcisi. Ağaç harita 
 - **Kompakt bellek:** struct-of-arrays düğüm deposu (~100 B/düğüm, GC dışı sanal bellek).
 - **Canlı güncelleme:** USN journal (yönetici) veya `ReadDirectoryChangesW` kullanılır.
 - **Treemap:** squarified yerleşim + SIMD cushion gölgelendirme.
-- **Arayüz:** Türkçe ve İngilizce. İlk açılışta Windows görüntüleme dilini izler (Türkçe Windows'ta Türkçe, diğerlerinde İngilizce). Ayarlardan istediğiniz zaman değiştirilebilir.
+- **Arayüz:** Türkçe, İngilizce, İspanyolca, Fransızca, Basitleştirilmiş Çince, Hintçe ve Brezilya Portekizcesi (makine çevirisi; düzeltmelere açığız). İlk açılışta Windows görüntüleme dilini izler (dilin yoksa İngilizce). Ayarlardan istediğiniz zaman değiştirilebilir.
 
 ## Derleme
 

@@ -610,7 +610,7 @@ HKCU\Software\Classes\K\shell\DiskLens\command
     - files in tree, live updates, context menu;
     - treemap style and flags, minimum tile;
     - Recent paths (10), admin hint, TopN.
-- **Command line:** `DiskLens.exe [path] [--engine auto|mft|dir] [--threads N] [--lang tr|en] [--no-live] [--restarted]`.
+- **Command line:** `DiskLens.exe [path] [--engine auto|mft|dir] [--threads N] [--lang tr|en|es|fr|zh|hi|pt] [--no-live] [--restarted]`.
   - A small hand-written parser, with the drive-quote fix.
   - A path starts a scan immediately.
   - `--engine mft` when not elevated offers the restart.

@@ -352,7 +352,7 @@ public class IntegrationUnitTests
     {
         try
         {
-            foreach (string lang in new[] { Localization.Loc.Turkish, Localization.Loc.English })
+            foreach (string lang in Localization.Loc.Languages.Select(l => l.Code))
             {
                 var raw = Localization.Loc.LoadRaw(lang);
                 foreach (var key in new[] { "LiveFallbackJournal", "LiveFallbackNoFrn", "LiveFallbackAttach", "LiveFallbackOther", "LiveStale", "LiveDeviceRemoval", "InfoMftUnavailableReason" })

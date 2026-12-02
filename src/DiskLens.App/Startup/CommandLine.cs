@@ -38,7 +38,7 @@ internal sealed record CommandLineOptions
 }
 
 /// <summary>
-/// <c>DiskLens.exe [--engine auto|mft|dir] [--threads N] [--lang tr|en] [--no-live] [--restarted]
+/// <c>DiskLens.exe [--engine auto|mft|dir] [--threads N] [--lang tr|en|es|fr|zh|hi|pt] [--no-live] [--restarted]
 /// [--new-window] [--trace-timing file] [--exit-when-done] [--inject-fault scan|usn|render] [path]</c>.
 /// Hand-written parser; tolerant of unknown switches (they are reported in <see cref="CommandLineOptions.Errors"/>).
 /// </summary>

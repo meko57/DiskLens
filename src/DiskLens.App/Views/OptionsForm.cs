@@ -72,8 +72,8 @@ internal sealed class OptionsForm : Form
 
     private void Fill()
     {
-        _language.Items.AddRange([Loc.T(S.LanguageTurkish), Loc.T(S.LanguageEnglish)]);
-        _language.SelectedIndex = string.Equals(Loc.Language, Loc.English, StringComparison.Ordinal) ? 1 : 0;
+        _language.Items.AddRange(Loc.Languages.Select(l => (object)l.NativeName).ToArray());
+        _language.SelectedIndex = Math.Max(0, Loc.Languages.ToList().FindIndex(l => l.Code == Loc.Language));
         _theme.Items.AddRange([Loc.T(S.ThemeSystem), Loc.T(S.ThemeLight), Loc.T(S.ThemeDark)]);
         _theme.SelectedIndex = (int)_s.Theme;
         _explorer.Checked = _s.ExplorerContextMenu;
@@ -111,7 +111,7 @@ internal sealed class OptionsForm : Form
 
     private void Collect()
     {
-        _s.Language = _language.SelectedIndex == 1 ? Loc.English : Loc.Turkish;
+        _s.Language = Loc.Languages[Math.Clamp(_language.SelectedIndex, 0, Loc.Languages.Count - 1)].Code;
         _s.Theme = (ThemeMode)Math.Max(0, _theme.SelectedIndex);
         _s.ExplorerContextMenu = _explorer.Checked;
         _s.AlwaysElevated = _alwaysAdmin.Checked;

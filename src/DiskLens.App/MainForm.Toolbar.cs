@@ -36,7 +36,7 @@ internal sealed partial class MainForm
     private readonly ToolStripMenuItem[] _unitItems = [new(), new(), new(), new(), new(), new()];
     private readonly ToolStripMenuItem[] _decimalItems = [new(), new(), new(), new()];
     private readonly ToolStripMenuItem[] _expandItems = [new(), new(), new(), new(), new(), new(), new()];
-    private readonly ToolStripMenuItem _langTr = new(), _langEn = new();
+    private readonly ToolStripMenuItem[] _langItems = Loc.Languages.Select(_ => new ToolStripMenuItem()).ToArray();
     private readonly ToolStripMenuItem[] _themeItems = [new(), new(), new()];
 
     private uint[] _searchResults = [];
@@ -102,9 +102,13 @@ internal sealed partial class MainForm
         _tbAdmin.Visible = !ElevationService.IsElevated;
         _tbAdmin.Click += (_, _) => RestartElevated(null);
 
-        _langTr.Click += (_, _) => SetLanguage(Loc.Turkish);
-        _langEn.Click += (_, _) => SetLanguage(Loc.English);
-        _tbLang.DropDownItems.AddRange([_langTr, _langEn]);
+        for (int i = 0; i < _langItems.Length; i++)
+        {
+            string code = Loc.Languages[i].Code;
+            _langItems[i].Text = Loc.Languages[i].NativeName; // each language is named in its own script, whatever the UI language
+            _langItems[i].Click += (_, _) => SetLanguage(code);
+            _tbLang.DropDownItems.Add(_langItems[i]);
+        }
         var themes = new[] { ThemeMode.System, ThemeMode.Light, ThemeMode.Dark };
         for (int i = 0; i < themes.Length; i++)
         {
@@ -160,8 +164,6 @@ internal sealed partial class MainForm
         _tbSearchGo.Text = _tbSearchGo.ToolTipText = Loc.T(S.TbSearchCue);
         _tbAdmin.Text = _tbAdmin.ToolTipText = Loc.T(S.TbRestartAdmin);
         _tbLang.Text = Loc.T(S.TbLanguage);
-        _langTr.Text = Loc.T(S.LanguageTurkish);
-        _langEn.Text = Loc.T(S.LanguageEnglish);
         _tbTheme.Text = Loc.T(S.TbTheme);
         _themeItems[0].Text = Loc.T(S.ThemeSystem);
         _themeItems[1].Text = Loc.T(S.ThemeLight);
@@ -212,8 +214,8 @@ internal sealed partial class MainForm
         for (int i = 0; i < _modeItems.Length; i++) _modeItems[i].Checked = (int)_view.Mode == i;
         for (int i = 0; i < _unitItems.Length; i++) _unitItems[i].Checked = (int)_view.Unit == i;
         for (int i = 0; i < _decimalItems.Length; i++) _decimalItems[i].Checked = _view.Decimals == i;
-        _langTr.Checked = string.Equals(Loc.Language, Loc.Turkish, StringComparison.Ordinal);
-        _langEn.Checked = !_langTr.Checked;
+        for (int i = 0; i < _langItems.Length; i++)
+            _langItems[i].Checked = string.Equals(Loc.Language, Loc.Languages[i].Code, StringComparison.Ordinal);
         for (int i = 0; i < _themeItems.Length; i++) _themeItems[i].Checked = (int)ThemeManager.Mode == i;
     }
 
