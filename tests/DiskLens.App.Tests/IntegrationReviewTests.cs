@@ -185,6 +185,43 @@ public class IntegrationReviewTests
     }
 
     [Fact]
+    public void Legend_strip_sits_below_the_map_instead_of_covering_tiles()
+    {
+        TreemapControlTests.RunSta(() =>
+        {
+            Loc.Initialize(Loc.Turkish);
+            ThemeManager.Initialize(Settings.ThemeMode.Light);
+            using var t = new FixtureTree();
+            var lease = new StoreLease(t.Store, initialRefs: 2);
+            var selection = new SelectionService();
+            using var form = new Form
+            {
+                StartPosition = FormStartPosition.Manual,
+                Location = new Point(-20000, -20000),
+                FormBorderStyle = FormBorderStyle.None,
+                ShowInTaskbar = false,
+            };
+            form.ClientSize = new Size(form.LogicalToDeviceUnits(420), form.LogicalToDeviceUnits(300));
+            var tm = new TreemapControl(selection, new ViewOptions()) { Dock = DockStyle.Fill };
+            form.Controls.Add(tm);
+            form.Show();
+            tm.SetStore(lease, null);
+            selection.Reset(new StoreTopology(t.Store));
+            Assert.True(TreemapControlTests.PumpUntil(() => !tm.IsRenderBusy && tm.CurrentFrameTag is { Complete: true } && tm.Legend.Count > 0), "no frame");
+
+            var legend = tm.LegendBounds;
+            Assert.False(legend.IsEmpty);
+            // The map is rendered above the strip: the frame is exactly as tall as the area the strip leaves free.
+            int mapHeight = tm.ClientSize.Height - legend.Height;
+            Assert.True(TreemapControlTests.PumpUntil(() => !tm.IsRenderBusy && tm.CurrentFrame is { } f && f.Height == mapHeight),
+                "the map was not re-rendered above the legend strip");
+            Assert.Equal(mapHeight, legend.Top);
+            tm.SetStore(null, null);
+            form.Close();
+        });
+    }
+
+    [Fact]
     public void Start_screen_rebuilds_dispose_every_old_child()
     {
         TreemapControlTests.RunSta(() =>

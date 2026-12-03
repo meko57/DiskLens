@@ -168,11 +168,11 @@ internal sealed partial class MainForm : Form, IMessageFilter
 
     private void BuildNavigation()
     {
-        _navPanel.Height = LogicalToDeviceUnits(30);
+        _navPanel.Height = LogicalToDeviceUnits(34);
         _navPanel.Padding = new Padding(2, 1, 4, 1);
         // Dock=Left would switch the strip to vertical; keep it horizontal with a fixed width for 3 buttons.
         _navStrip.LayoutStyle = ToolStripLayoutStyle.HorizontalStackWithOverflow;
-        _navStrip.Width = LogicalToDeviceUnits(90);
+        _navStrip.Width = LogicalToDeviceUnits(108);
         _navPanel.Controls.Add(_breadcrumb);
         _navPanel.Controls.Add(_navStrip);
         _navStrip.Items.AddRange([_navBack, _navForward, _navUp]);
@@ -443,8 +443,8 @@ internal sealed partial class MainForm : Form, IMessageFilter
     protected override void OnDpiChanged(DpiChangedEventArgs e)
     {
         base.OnDpiChanged(e);
-        _navPanel.Height = LogicalToDeviceUnits(30);
-        _navStrip.Width = LogicalToDeviceUnits(90);
+        _navPanel.Height = LogicalToDeviceUnits(34);
+        _navStrip.Width = LogicalToDeviceUnits(108);
         RefreshGlyphs();
     }
 

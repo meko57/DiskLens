@@ -46,9 +46,12 @@ internal sealed partial class MainForm
     private NodeStore? _searchStore;
     private bool _searchRunning;
 
+    /// <summary>Toolbar and navigation glyph size in device-independent pixels.</summary>
+    private const int ToolbarIconDip = 22;
+
     private void BuildToolbar()
     {
-        _toolbar.ImageScalingSize = new Size(LogicalToDeviceUnits(16), LogicalToDeviceUnits(16));
+        _toolbar.ImageScalingSize = new Size(LogicalToDeviceUnits(ToolbarIconDip), LogicalToDeviceUnits(ToolbarIconDip));
         _navStrip.ImageScalingSize = _toolbar.ImageScalingSize;
 
         _tbDrives.DropDownOpening += (_, _) => { _drives.Refresh(); FillDriveMenu(); };
@@ -176,7 +179,7 @@ internal sealed partial class MainForm
     /// <summary>Re-renders every toolbar glyph for the current DPI and theme.</summary>
     private void RefreshGlyphs()
     {
-        int px = LogicalToDeviceUnits(16);
+        int px = LogicalToDeviceUnits(ToolbarIconDip);
         _toolbar.ImageScalingSize = new Size(px, px);
         _navStrip.ImageScalingSize = new Size(px, px);
         var color = ThemeManager.Current.Text;

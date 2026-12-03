@@ -132,6 +132,7 @@ internal sealed class TreemapControl : Control, IThemedControl
     private Rectangle _legendBounds;
     private bool _legendDirty = true;
     private int _legendWidth = -1, _legendHeight = -1;
+    private int _legendReserve; // height of the legend strip below the map (0 = hidden)
     private bool _suspended;
 
     public TreemapControl(SelectionService selection, ViewOptions view, IconCache? icons = null)
@@ -588,9 +589,9 @@ internal sealed class TreemapControl : Control, IThemedControl
 
     private void Submit(NodeStore store, TreemapWeight weight, bool complete)
     {
+        int w = ClientSize.Width, h = MapHeight; // first: a changed legend strip restarts the resize timer, which is stopped next
         _resizeTimer.Stop();
         _relayoutTimer.Stop();
-        int w = ClientSize.Width, h = ClientSize.Height;
         var options = BuildOptions(store, weight);
         var source = new NodeStoreTreemapSource(store, weight);
         long version = (_storeGen << StoreGenShift) | (store.Version & VersionMask);
@@ -1139,15 +1140,21 @@ internal sealed class TreemapControl : Control, IThemedControl
 
     private void PaintCoreInner(Graphics g)
     {
-        int cw = ClientSize.Width, ch = ClientSize.Height;
+        int cw = ClientSize.Width, ch = ClientSize.Height, mh = MapHeight;
         var d = _display;
+        if (mh < ch)
+        {
+            // The legend strip sits below the map (it no longer covers a band of tiles).
+            using var strip = new SolidBrush(_p.Back);
+            g.FillRectangle(strip, 0, mh, cw, ch - mh);
+        }
         if (d != null && _store != null)
         {
             nint hdc = g.GetHdc();
             try
             {
-                if (d.Width == cw && d.Height == ch) d.Blit(hdc, 0, 0);
-                else d.StretchTo(hdc, new Rectangle(0, 0, cw, ch)); // resize debounce: the stale frame, stretched
+                if (d.Width == cw && d.Height == mh) d.Blit(hdc, 0, 0);
+                else d.StretchTo(hdc, new Rectangle(0, 0, cw, mh)); // resize debounce: the stale frame, stretched
             }
             finally
             {
@@ -1158,7 +1165,7 @@ internal sealed class TreemapControl : Control, IThemedControl
         }
         else
         {
-            using (var b = new SolidBrush(_p.Back)) g.FillRectangle(b, 0, 0, cw, ch);
+            using (var b = new SolidBrush(_p.Back)) g.FillRectangle(b, 0, 0, cw, mh);
             if (_store == null) DrawCenteredText(g, Loc.T(S.TreemapPlaceholder));
         }
         if (_frame != null)
@@ -1209,7 +1216,7 @@ internal sealed class TreemapControl : Control, IThemedControl
         var layout = f?.Layout;
         if (f == null || layout == null || layout.IsReleased || (uint)rectIndex >= (uint)layout.Count) return Rectangle.Empty;
         var (x0, y0, x1, y1) = TreemapRenderer.GetPixelBounds(layout[rectIndex], f.Width, f.Height);
-        int cw = ClientSize.Width, ch = ClientSize.Height;
+        int cw = ClientSize.Width, ch = MapHeight;
         if (f.Width != cw || f.Height != ch)
         {
             x0 = (int)((long)x0 * cw / Math.Max(1, f.Width));
@@ -1230,7 +1237,7 @@ internal sealed class TreemapControl : Control, IThemedControl
     {
         var f = _frame;
         if (f == null || f.Layout == null || f.IsDisposed) return -1;
-        int cw = ClientSize.Width, ch = ClientSize.Height;
+        int cw = ClientSize.Width, ch = MapHeight;
         int x = p.X, y = p.Y;
         if (f.Width != cw || f.Height != ch)
         {
@@ -1366,7 +1373,11 @@ internal sealed class TreemapControl : Control, IThemedControl
         _legendHeight = ch;
         _legendHits.Clear();
         _legendBounds = Rectangle.Empty;
-        if (!_settings.Legend || _legendItems.Length == 0 || _store == null || ch < LogicalToDeviceUnits(140) || cw < LogicalToDeviceUnits(160)) return;
+        if (!_settings.Legend || _legendItems.Length == 0 || _store == null || ch < LogicalToDeviceUnits(140) || cw < LogicalToDeviceUnits(160))
+        {
+            SetLegendReserve(0);
+            return;
+        }
         int pad = LogicalToDeviceUnits(6), sw = LogicalToDeviceUnits(10), gap = LogicalToDeviceUnits(14), lineH = Font.Height + LogicalToDeviceUnits(4);
         int x = pad, row = 0;
         var weight = _frameTag?.Weight ?? Weight;
@@ -1392,6 +1403,32 @@ internal sealed class TreemapControl : Control, IThemedControl
         int top = ch - height;
         _legendBounds = new Rectangle(0, top, cw, height);
         foreach (var (r, i) in rects) _legendHits.Add((new Rectangle(r.X, r.Y + top + pad / 2, r.Width, r.Height), i));
+        SetLegendReserve(height);
+    }
+
+    /// <summary>
+    /// Height of the map: the client area minus the legend strip below it. The legend used to overlay the bottom rows
+    /// of tiles; now the map is laid out and rendered above it.
+    /// </summary>
+    private int MapHeight
+    {
+        get
+        {
+            LayoutLegend();
+            return Math.Max(1, ClientSize.Height - _legendReserve);
+        }
+    }
+
+    private void SetLegendReserve(int height)
+    {
+        if (height == _legendReserve) return;
+        _legendReserve = height;
+        // The frame on screen was rendered for another map height: the stale one is stretched until the new one arrives.
+        if (_frame != null && IsHandleCreated)
+        {
+            _resizeTimer.Stop();
+            _resizeTimer.Start();
+        }
     }
 
     private string LegendText(int index, TreemapWeight weight)
